@@ -1,5 +1,9 @@
 # Hardware and mounting
 
+<!-- ohc-prototype-photos -->
+[See all seven prototype photos](PROTOTYPE-PHOTOS.md).
+
+
 Operation Headless Chicken is a collaborative development effort between The Watchman News and ChatGPT.
 
 ## Bill of materials

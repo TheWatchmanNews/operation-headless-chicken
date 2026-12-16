@@ -1,5 +1,9 @@
 # Build your first Operation Headless Chicken tracker
 
+<!-- ohc-prototype-photos -->
+[See all seven prototype photos](PROTOTYPE-PHOTOS.md).
+
+
 Pick **3DOF** to look around by turning, nodding and tilting your head. Pick **webcam 6DOF** or **LiDAR 6DOF** if you also want the cockpit view to move as you lean. All three builds use the same headset electronics. You can start with 3DOF and add translation later. [Separate shopping lists](SHOPPING.md)
 
 ## 1. Wire the headset with power disconnected

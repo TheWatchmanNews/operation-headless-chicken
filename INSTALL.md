@@ -1,5 +1,9 @@
 # Windows installation and first run
 
+<!-- ohc-prototype-photos -->
+[See all seven prototype photos](PROTOTYPE-PHOTOS.md).
+
+
 **Private review candidate.** Choose one package using the [shopping lists](SHOPPING.md). Each package contains the firmware source, an OpenTrack profile and desktop files. Extract the whole ZIP to a folder before running a script. You can assign Center to a keyboard shortcut.
 
 The prototype ran on Windows 10. The candidate desktop instructions target Python 3.11 x64 on Windows 10/11. Python 3.13 ran the previous packaging script successfully on the owner's PC. That result applies to ZIP creation, and the webcam's pinned NumPy 1.26.4 distribution provides a Python 3.11 Windows x64 wheel. The Python 3.13 desktop workflow, revised packaging wrapper, and clean or offline installs remain untested.
