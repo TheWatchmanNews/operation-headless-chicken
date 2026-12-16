@@ -2,7 +2,7 @@
 
 Use a fresh Windows x64 VM or spare PC with its own OpenTrack configuration. Use a disposable test environment for the offline checks. Complete the tests for one tracking configuration at a time.
 
-## Launcher smoke test
+## Revised launcher regression
 
 From the folder containing the verified LiDAR ZIP, extract the ZIP into a new test directory.
 
@@ -20,6 +20,20 @@ cmd /c Launch-LiDAR-Viewer.cmd
 
 Confirm the viewer opens, responds and closes. If Windows can see the LiDAR, select its COM port and verify that frames arrive. Report whether the device was present.
 
+## Revised dependency installer
+
+In disposable Windows before installing Python, double-click the installer and confirm the prerequisite message stays visible. Then run the unattended check from an extracted mode folder.
+
+```powershell
+cmd /c Install-Python-Dependencies.cmd --unattended
+```
+
+```powershell
+$LASTEXITCODE
+```
+
+Expect exit 3 without compatible Python and exit 0 after a successful install. If offline mode cannot find its wheelhouse or use its contents, expect exit 1. Repeat with only an incompatible Python version available if practical. With Python 3.11 x64 installed, check that the interactive success message stays visible.
+
 ## Fresh installation with internet access disabled
 
 On a connected PC with a compatible Python 3.11 x64 installation, run the following from each freshly extracted mode package. Keep its wheelhouse with that mode.
@@ -31,7 +45,7 @@ py -3.11 -m pip download --only-binary=:all: -r requirements.txt --dest wheelhou
 Copy the extracted packages, their wheelhouses and the required installers to the fresh test environment. Install Python and OpenTrack, then disable internet access in that environment. Keep a local network available for Wi-Fi device tests. From each mode's package directory, run the following commands separately.
 
 ```powershell
-cmd /c Install-Python-Dependencies.cmd --offline
+cmd /c Install-Python-Dependencies.cmd --offline --unattended
 ```
 
 ```powershell

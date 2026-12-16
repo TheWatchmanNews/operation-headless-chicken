@@ -6,12 +6,12 @@
 
 **Private review candidate.** Choose one package using the [shopping lists](SHOPPING.md). Each package contains the firmware source, an OpenTrack profile and desktop files. Extract the whole ZIP to a folder before running a script. You can assign Center to a keyboard shortcut.
 
-The prototype ran on Windows 10. The candidate desktop instructions target Python 3.11 x64 on Windows 10/11. Python 3.13 ran the previous packaging script successfully on the owner's PC. That result applies to ZIP creation, and the webcam's pinned NumPy 1.26.4 distribution provides a Python 3.11 Windows x64 wheel. The Python 3.13 desktop workflow, revised packaging wrapper, and clean or offline installs remain untested.
+The desktop installation uses Python 3.11 x64 on Windows. On a second computer running Windows 10 Pro 22H2, Python 3.11.9 x64, pyserial 3.5 and OpenTrack 2026.1.0 supported wired 3DOF and wired LiDAR 6DOF. Installed operation worked with internet access disabled. Fully offline installation remains to be tested. Python 3.13 has been used to build the ZIPs on the staging PC.
 
 ## 1. Install prerequisites
 
 - Install [Python 3.11 x64](https://www.python.org/downloads/) with the Windows launcher, and [OpenTrack 2026.1.0](https://github.com/opentrack/opentrack/releases/tag/opentrack-2026.1.0). OpenTrack supplies the simulator output. Only install one head-tracking mode as an active input at a time.
-- Start a command prompt in the unpacked folder. Run `Install-Python-Dependencies.cmd`. It creates a local `.venv`; it does not change packages used by your other projects.
+- Double-click `Install-Python-Dependencies.cmd` in the unpacked folder. It creates a local `.venv` and leaves the result visible until you press a key. For automation pass `--unattended` to skip the pause. Exit codes are 0 for success, 1 for an installation or dependency failure, 2 for invalid options and 3 for missing or incompatible Python. If `py -3.11` is unavailable, install Python 3.11 x64 with the launcher and open a new command prompt.
 - Webcam mode also needs a Windows [FFmpeg build](https://ffmpeg.org/download.html) with DirectShow input and the official OpenTrack installer files `head-localizer.onnx` and `head-pose-0.4-small-f32.onnx`. Point `models` at the local folder containing both (commonly the installation's `modules/models`). The optional ONNX assets and the FFmpeg executable are obtained separately. There is no bundled webcam binary.
 - LiDAR mode uses Windows PowerShell 5.1 and the installed .NET Framework WinForms compiler. The viewer compiles its C# sources at launch. `desktop/Compile-LiDAR.ps1` is an optional local build/check for a DLL; the launcher does not require the DLL.
 
@@ -49,7 +49,13 @@ The upload script checks the native Espressif device family and asks you to conf
 
 **OpenTrack.** Open the configuration directory through the profile menu, copy the supplied `profiles/*.ini` file into it, and select the new profile. Input is **UDP over network** on **4245**. Output is **freetrack 2.0 Enhanced** with the stock Accela-family filter. Use the *Shortcuts* settings to assign a keyboard **Center** shortcut. A joystick binding is optional. Run `Start-Tracking.cmd`, then click **Start** in OpenTrack. If Windows Firewall prompts for the local receiver, permit your private network only. On networks with multiple headsets, pass the ESP32's current IP to `OHC.cmd run --tracker-ip YOUR_TRACKER_IP`; otherwise the process latches the first valid private-LAN pose sender.
 
-**Rotation.** `settings.json` uses either `native` (yaw/pitch/roll in board order) or `prototype` (yaw, roll + 90°, −pitch) for the tested final headset arrangement. All supplied profile inversions are editable. Check yaw, nod and ear tilt one at a time before simulator use. With a different mounting arrangement, choose the appropriate layout and edit mappings or inversions in the profile. Verify all three translations separately on either 6DOF build.
+### Rotation layout and signs
+
+**Photographed prototype.** The packages start with `prototype` for the photographed mount. The bridge applies the tested axis mapping (yaw, roll + 90°, −pitch). Select the standard OpenTrack profile for your mode. The revised 3DOF profile supplies the tested pitch inversion in OpenTrack. The LiDAR profile retains its existing per-axis signs.
+
+**Other mounts.** Try `OHC.cmd run --wired --port COMx --layout native` or set `"rotation_layout": "native"` in `settings.json`. The bridge reports its layout at startup. For 3DOF, pair native layout with **Operation Headless Chicken 3DOF Native**, which preserves the original profile. For 6DOF, copy your profile before changing its axis settings.
+
+**Check before flight.** Center in OpenTrack, then turn left/right for yaw, nod for pitch and tip an ear toward a shoulder for roll. If two axes are swapped, check the layout and mount first. If the correct axis moves backward, toggle only that axis's inversion in OpenTrack's output settings. Recenter and repeat. Verify translations separately for 6DOF.
 
 ### Webcam mode
 
@@ -57,9 +63,15 @@ Use `ffmpeg -list_devices true -f dshow -i dummy` from your FFmpeg installation 
 
 ### LiDAR mode
 
-Power the headset and connect the SEN0628 to the PC via USB. Start the bridge, select the LiDAR's actual COM port in the viewer, and click **Connect**. Keep its reflector near **580 mm** at neutral as a starting geometry and aim the fixed sensor at it. The flight viewer starts in Reflective marker mode with a **400–700 mm** window and both smoothing controls set to **75%**. Click **Center / Calibrate** in the viewer while still. When marker tracking is live, center in OpenTrack with your chosen Center shortcut. `Launch-LiDAR-Viewer.cmd` opens the standalone viewer for diagnostics and CSV capture. Only one viewer may open the LiDAR port.
+Power the headset and connect the SEN0628 via USB. Start the bridge, select the LiDAR's COM port in the viewer and click **Connect**. The flight viewer starts in Reflective marker mode with a **400–700 mm (16–28 in)** window and both smoothing controls at **75%**. The prototype's neutral distance was about **580 mm (23 in)**.
+
+**Check the window before calibration.** In the depth grid, look for a repeatable return that follows the reflector through a small side-to-side move. Set **Marker min** below the nearest intended reflector distance and **Marker max** above the farthest. Keep nearby clutter and background returns outside the window where practical. Hold still at neutral and click **Center / Calibrate** once the neutral return is inside the window. When marker tracking is live, center in OpenTrack.
+
+**Frames arrive but calibration stalls.** Verify Reflective marker mode, check that the return is stable and inside the marker window, and aim the sensor toward the marker. Reduce glare or nearby clutter, adjust aim or range in small steps, then retry from a still neutral position. The display range and marker window are separate. `Launch-LiDAR-Viewer.cmd` opens the standalone viewer for diagnostics and CSV capture. Close one viewer before another opens the same port.
 
 ## 4. Calibration and troubleshooting
+
+- **Startup gives ready=0 or no wired rotation.** Leave the headset stationary while it starts. If no poses arrive after about 30 seconds, stop the bridge, disconnect headset power completely, set it on a firm surface, reconnect power and keep it still for about 30 seconds. Start the bridge again and wait for the IMU input message. This restored wired LiDAR rotation on the Dell. If it persists, release the serial port, run `OHC.cmd status --port COMx`, and check native USB and MPU6050 wiring. The bridge reads readiness over wired serial. Wi-Fi reports valid pose arrival.
 
 - **Yaw drifts while still.** The MPU6050 estimates heading by integrating rate and has no absolute yaw reference. Warm up the powered headset, set it still on a firm surface, and press the board's **RST** button while leaving power connected. Hold it still until Wi-Fi pose output returns. This renews the startup bias. The four-second sample period begins after sensor initialization and can repeat when the unit moves. Warm runs on the prototype greatly reduced drift. Long-term stability and heading accuracy after turns remain open.
 - **Serial calibration.** `OHC.cmd calibrate --port COMx` sends uppercase CAL with LF and waits for CALIBRATING then READY. The source accepts it without leaving Wi-Fi mode. The last live attempt on a reassigned serial port did not return a response, so success is unverified. Run `OHC.cmd status` first. A silent Wi-Fi stream on serial is normal until a command is sent. No reply to STATUS means the command path is unconfirmed. Keep DTR/RTS disabled in manual serial tests. A console or USB bridge holding the port must release it.

@@ -2,5 +2,5 @@
   "imu_port": 4243,
   "output_port": 4245,
   "visual_port": 4246,
-  "rotation_layout": "native"
+  "rotation_layout": "prototype"
 }

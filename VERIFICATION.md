@@ -18,17 +18,30 @@ The release staging changes were made on copies. These observations establish pr
 | UDP layout and fallback | Independently simulated the saved mapping expressions and confirmed 48-byte little-endian packet layout, X/Y/Z mm-to-cm conversion, and retained translation while rotation changes. The Python runtime self-test could not start. No release copy was connected to a physical device or OpenTrack. |
 | Hardware docs | Verified wiring cross-checked with the firmware and bench history. Vendor specs and public price references recorded separately from the measured head-tracking volume. |
 | Firmware compilation | Owner-reported pass on the staging PC with Arduino CLI 1.6.0 and Arduino-ESP32 3.3.12. Tracker used 912,803 bytes of program storage (69%) and 48,836 bytes of dynamic memory (14%). Diagnostic used 326,920 bytes (24%) and 24,216 bytes (7%). No device was flashed. |
-| Desktop compilation and startup | The owner reported that the local compile script emitted ten SHA-256 entries. Individual artifact filenames and hashes were omitted from the returned summary. Release LiDAR launcher operation, camera and LiDAR USB input, and the installed desktop pipeline remain pending. |
+| Desktop launcher and wired tracking | The owner verified the previous packages on a second PC. The standalone LiDAR launcher and installed wired 3DOF and LiDAR 6DOF worked with internet access disabled. See the Dell results below. |
 | Package ZIP files and checksums | Owner-reported pass in `dist-v0.1.0-review` for the staging-source comparisons, ZIP integrity and independent PowerShell SHA-256 checks of all four archives. The 3DOF, webcam 6DOF, LiDAR 6DOF and complete-source ZIPs contain 32, 33, 37 and 47 members respectively, plus one checksum manifest in each. The outer `SHA256SUMS.txt` is distributed alongside the four ZIPs. |
-| Installation, dependency loading and offline operation | Verify installation in a fresh Windows environment, including local cached Python wheels, Arduino tools, profile import and USB paths. No clean install, offline install or simulator launch was performed for these candidates. |
+| Installation and prerequisites | Wired 3DOF and LiDAR installs worked after obtaining Python 3.11.9 x64, pyserial 3.5 and OpenTrack 2026.1.0 online. Fully disconnected installation from local bundles and a fresh Windows installation remain pending. |
 | Licensing and naming | MIT is approved for original work and included in the staged source. Review of linked firmware binaries and upstream asset terms remains outstanding. TrackLiDAR is provisional. |
 
 ## Additional review checks
 
 - Public package listings confirm Windows x64 wheels for the pinned OpenCV release and for NumPy 1.26.4 on Python 3.11. Availability of a wheel does not establish a successful installation or webcam run.
 - Seven photo files were generated using Pillow 13.0.0 in an isolated Python environment. The owner inspected the actual JPEG output. The photo workflow worked on the staging PC.
-- These compilation and archive results were supplied by the owner from the staging PC. A fresh Windows installation, ordinary release launcher testing, and disconnected operation require separate tests.
+- The compilation and original archive results came from the staging PC. The Dell checks below used fresh extractions of those archives.
 
-## Final review preparation
+## Independent computer results
 
-The verified ZIPs represent the snapshot tested before this record was updated. The repository copy of this record carries the later results. Compare the ZIPs against their distributed manifest to reproduce the archive hash check. [Remaining release tests and commands](RELEASE-TESTS.md).
+The owner and Toaster One tested fresh extractions on a Dell Latitude E6400 with a Core 2 Duo T9400 at 2.53 GHz, 4 GB RAM and Windows 10 Pro 22H2 x64 (build 19045). It was an existing Windows installation with Arduino IDE previously installed. The archives were transferred by USB.
+
+| Test | Outcome |
+| --- | --- |
+| Standalone LiDAR viewer offline | Launched without extra software or drivers. With the wireless switch off, the viewer reported 16.0 FPS, 963 frames, 7,704 accepted rows and zero rejected rows. Reflective marker tracking, calibration and movement worked using a 400–700 mm window. Disconnect and exit worked normally. |
+| Wired 3DOF installation and operation | The original installer closed immediately when Python was missing. After online prerequisite installation, the isolated environment installed pyserial 3.5 and OpenTrack 2026.1.0 imported the profile. Windows recognized the CH343 bridge and native Espressif Serial/JTAG without extra drivers. Tracking used the native USB interface. Selecting the prototype layout and applying pitch inversion in OpenTrack corrected the mapping. All three axes worked offline. |
+| Combined wired LiDAR 6DOF | Isolated dependencies installed and the supplied OpenTrack profile imported. The ESP32 initially reported ready=0 and cal=0. A full headset power cycle followed by about 30 seconds of stationary initialization restored rotation. The existing LiDAR rotational settings worked and all six axes responded. |
+| Combined restart offline | The owner unplugged and reconnected both devices with internet access disabled, restarted the tracker, connected and calibrated the LiDAR, and observed all six axes moving in OpenTrack. This verifies offline startup and use after installation. |
+
+No firmware was modified or flashed. Webcam 6DOF, wireless tracking and simulator operation were not tested on the Dell. A factory-fresh OS setup and installation wholly from an offline bundle were outside the test.
+
+## Revised candidate
+
+The Dell results apply to the previous ZIPs. The revised installer, launcher guidance and corrected 3DOF defaults require a regression run. See [remaining release tests](RELEASE-TESTS.md). The complete source archive includes the [packaging checks](MANUAL-VERIFICATION.md) for the revised files.
