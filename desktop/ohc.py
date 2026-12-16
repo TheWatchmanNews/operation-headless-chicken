@@ -133,6 +133,11 @@ def orientation(values, layout):
     return (yaw, roll + 90, -pitch) if layout == "prototype" else (yaw, pitch, roll)
 
 
+def imu_readiness(line):
+    value = dict(field.split("=", 1) for field in line.split() if "=" in field).get("ready")
+    return {"0": False, "1": True}.get(value)
+
+
 class Combiner:
     def __init__(self, mode, layout, delay=.12, yaw_sign=-1):
         self.layout = layout
@@ -196,6 +201,8 @@ def run(args, mode):
     layout = args.layout or cfg.get("rotation_layout", "native")
     if layout not in ("native", "prototype"):
         raise ValueError("rotation_layout must be native or prototype.")
+    print(f"Rotation layout: {layout}. Set --layout prototype or --layout native to override.", flush=True)
+    print("Set the headset on a firm surface and keep it still until MPU6050 input is active.", flush=True)
     combined = Combiner(mode, layout, cfg.get("camera_delay_ms", 120) / 1000, cfg.get("camera_yaw_sign", -1))
     peer = private_ip(args.tracker_ip) if args.tracker_ip else None
     serial_buffer = bytearray()
@@ -204,7 +211,10 @@ def run(args, mode):
         imu = board = secondary = process = None
         if args.wired:
             board = stack.enter_context(serial_connection(args.port))
-            print(status(board), flush=True)
+            initial_status = status(board)
+            print(initial_status, flush=True)
+            if imu_readiness(initial_status) is False:
+                print("The wired IMU reports ready=0. Leave the headset stationary while it initializes.", flush=True)
             board.write(b"USB\n")
         else:
             imu = bind(stack, "0.0.0.0", cfg["imu_port"])
@@ -214,9 +224,13 @@ def run(args, mode):
         stop = temp / "stop"
         sockets = [sock for sock in (imu, secondary) if sock is not None]
         first_pose = first_position = False
+        startup_deadline = time.monotonic() + 30
+        startup_warning = False
         try:
             if secondary:
                 process = launch_sensor(mode, cfg, temp, stop)
+            if mode == "lidar":
+                print("In the LiDAR viewer, place the reflector within Marker min/max before Center / Calibrate.", flush=True)
             print(f"{mode} bridge waiting. Start OpenTrack UDP input on {cfg['output_port']}.", flush=True)
             while True:
                 if process and process.poll() is not None:
@@ -273,6 +287,15 @@ def run(args, mode):
                 if newest is not None and not first_pose:
                     first_pose = True
                     print(f"MPU6050 input active ({peer or 'USB'}).", flush=True)
+                if not first_pose and not startup_warning and time.monotonic() >= startup_deadline:
+                    startup_warning = True
+                    if board:
+                        print("No wired IMU poses after 30 seconds. Stop the bridge, disconnect headset power, "
+                              "reconnect with the headset stationary, wait about 30 seconds, then restart. "
+                              "If it still fails, check STATUS, the native USB jack, and MPU6050 wiring.", flush=True)
+                    else:
+                        print("No Wi-Fi IMU poses after 30 seconds. Check stationary startup, the tracker LAN "
+                              "and the configured receiver address and port. Wi-Fi poses do not report readiness.", flush=True)
         finally:
             if board:
                 try:
@@ -293,6 +316,9 @@ def self_test():
     assert POSE.size == 48 and datagram(b"short", POSE) is None
     assert datagram(POSE.pack(0, 0, 0, math.nan, 0, 0), POSE) is None
     assert orientation((12, -3, -82), "native") == (12, -3, -82)
+    assert imu_readiness("ready=0 cal=0 n=0") is False
+    assert imu_readiness("ready=1 cal=400 n=500") is True
+    assert imu_readiness("ready=unknown cal=0") is None
     model = Combiner("lidar", "prototype")
     assert POSE.unpack(model.imu((12, -3, -82), 0)) == (0, 0, 0, 12, 8, 3)
     model.lidar((40, 25, 60))
