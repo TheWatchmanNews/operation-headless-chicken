@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Headless Chicken wiring</title>
+<style>
+body{font:1.1rem/1.55 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;color:#182331}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:.65rem;border-bottom:1px solid #ccd3da}
+td:nth-child(2){text-align:center}
+.wire{display:block;height:.35rem;border-radius:.2rem;background:#126b5d}
+.power{background:#b52735}.ground{background:#30343a}.clock{background:#284a9e}
+th:nth-child(2){text-align:center}
+</style>
+<main>
+<h1>ESP32-S3 to MPU6050</h1>
+<p>Disconnect power before wiring. Follow the printed pin names on both boards.</p>
+<table aria-label="Four verified wire connections">
+<thead><tr><th>ESP32-S3</th><th>Connection</th><th>GY-521 breakout</th></tr></thead>
+<tbody>
+<tr><td>3V3</td><td><span class="wire power" aria-hidden="true"></span>3.3 V power</td><td>VCC</td></tr>
+<tr><td>GND</td><td><span class="wire ground" aria-hidden="true"></span>Ground</td><td>GND</td></tr>
+<tr><td>GPIO8</td><td><span class="wire" aria-hidden="true"></span>I²C data</td><td>SDA</td></tr>
+<tr><td>GPIO9</td><td><span class="wire clock" aria-hidden="true"></span>I²C clock</td><td>SCL</td></tr>
+</tbody>
+</table>
+<p>Leave AD0, INT, XDA and XCL unconnected. Wire colors in this diagram identify signals. Your wires may use different colors.</p>
+<p>Use the native USB Serial/JTAG jack on the ESP32-S3 to flash or configure it. For the LiDAR build, connect the SEN0628 to the computer with its own USB data cable.</p>
+<p>The diagram shows connections by label. Consult the documentation for your board to locate each header pin.</p>
+</main>
