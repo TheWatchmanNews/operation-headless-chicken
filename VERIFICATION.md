@@ -31,4 +31,4 @@ The release staging changes were made on copies. These observations establish pr
 
 ## Final review preparation
 
-The verified ZIPs represent the snapshot tested before this record was updated. The repository copy of this record carries the later results. Compare the ZIPs against their distributed manifest to reproduce the archive hash check. [Manual verification commands and expected results](MANUAL-VERIFICATION.md).
+The verified ZIPs represent the snapshot tested before this record was updated. The repository copy of this record carries the later results. Compare the ZIPs against their distributed manifest to reproduce the archive hash check. [Remaining release tests and commands](RELEASE-TESTS.md).
