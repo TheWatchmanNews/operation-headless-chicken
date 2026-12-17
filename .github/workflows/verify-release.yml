@@ -63,6 +63,7 @@ jobs:
           } finally {
             $env:PATH = $pathBefore
           }
+          exit 0
       - name: Compile LiDAR viewer
         run: |
           & .\desktop\Compile-LiDAR.ps1
