@@ -1,0 +1,74 @@
+name: Verify Windows release archives
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-release.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Build and compare all ZIP members
+        run: |
+          python -B build_packages.py --output dist-v0.1.0-revised
+          if ($LASTEXITCODE -ne 0) { throw 'Package build failed.' }
+          python -B build_packages.py --verify-source --output dist-v0.1.0-revised
+          if ($LASTEXITCODE -ne 0) { throw 'Source comparison failed.' }
+      - name: Verify outer SHA-256 independently
+        run: |
+          $folder = 'dist-v0.1.0-revised'
+          $entries = @(Get-Content -LiteralPath (Join-Path $folder 'SHA256SUMS.txt'))
+          if ($entries.Count -ne 4) { throw 'Expected four hashes.' }
+          foreach ($entry in $entries) {
+            $expected, $name = $entry -split '  ', 2
+            $actual = (Get-FileHash -LiteralPath (Join-Path $folder $name) -Algorithm SHA256).Hash
+            if ($actual -ne $expected) { throw "SHA-256 mismatch for $name" }
+            "SHA256 OK  $actual  $name"
+          }
+      - name: Verify installer errors and pose handling
+        run: |
+          python -B desktop/ohc.py self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Pose self-test failed.' }
+          $pathBefore = $env:PATH
+          try {
+            $env:PATH = Join-Path $env:SystemRoot 'System32'
+            $output = cmd /d /c Install-Python-Dependencies.cmd --unattended
+            $code = $LASTEXITCODE
+            $output | Write-Output
+            if ($code -ne 3 -or @( $output -match 'Python 3.11' ).Count -eq 0) {
+              throw 'Missing-Python handling did not return the expected result.'
+            }
+            $output = cmd /d /c Install-Python-Dependencies.cmd --offline --unattended
+            $code = $LASTEXITCODE
+            $output | Write-Output
+            if ($code -ne 1 -or @( $output -match 'wheelhouse folder is missing' ).Count -eq 0) {
+              throw 'Missing-wheelhouse handling did not return the expected result.'
+            }
+          } finally {
+            $env:PATH = $pathBefore
+          }
+      - name: Compile LiDAR viewer
+        run: |
+          & .\desktop\Compile-LiDAR.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OHC-v0.1.0-revised-verified
+          path: dist-v0.1.0-revised/
+          if-no-files-found: error
+          retention-days: 7
