@@ -49,6 +49,8 @@ def checked_text(relative, data):
         r"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.[1-9]\d{0,2}\b",
         r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", r"\bguid-(?:center|zero)\s*=",
         r"[a-z]:[/\\](?:Users|Codex)[/\\]", r"\bCOM[0-9]+\b", r"GENERAL WEBCAM\s*\[",
+        r"chatgpt\.com/library\?file_id=|oai-library:/[/]|file:/[/][/][a-z]:",
+        r"\b(?:ghp_|github_pat_|sk-proj-)[a-z0-9_-]{16,}",
     )
     if any(re.search(pattern, text, flags=re.I) for pattern in machine_specific):
         raise ValueError(f"Review the candidate for machine-specific data: {relative}")
@@ -144,7 +146,7 @@ def main():
     actions.add_argument("--verify", action="store_true", help="check existing ZIPs against their stored checksums")
     actions.add_argument("--verify-source", action="store_true", help="also compare ZIP contents to current sources")
     actions.add_argument("--plan", action="store_true", help="compile-check source and show package contents without writing")
-    parser.add_argument("--output", choices=("dist", "dist-v0.1.0-review", "dist-v0.1.0-revised"), default="dist")
+    parser.add_argument("--output", choices=("dist", "dist-v0.1.0-review", "dist-v0.1.0-revised", "dist-v0.1.0-final"), default="dist")
     args = parser.parse_args()
     destination = ROOT / args.output
     if args.verify:

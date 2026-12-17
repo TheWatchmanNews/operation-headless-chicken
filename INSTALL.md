@@ -57,6 +57,8 @@ The upload script checks the native Espressif device family and asks you to conf
 
 **Check before flight.** Center in OpenTrack, then turn left/right for yaw, nod for pitch and tip an ear toward a shoulder for roll. If two axes are swapped, check the layout and mount first. If the correct axis moves backward, toggle only that axis's inversion in OpenTrack's output settings. Recenter and repeat. Verify translations separately for 6DOF.
 
+Individual sign tuning is normal setup for head tracking. The supplied prototype 3DOF profile was verified for axis assignment in OpenTrack. Check signs for your view and simulator before flying.
+
 ### Webcam mode
 
 Use `ffmpeg -list_devices true -f dshow -i dummy` from your FFmpeg installation to list the exact DirectShow video name. In `settings.json`, set `camera` to that name, `models` to the folder noted above and `ffmpeg` to the executable name or path. For Windows JSON paths, use forward slashes or doubled backslashes. Close competing webcam applications. Face the camera in neutral until position is active. Then center in OpenTrack. The default field of view (65°), effective head radius (10 cm) and yaw delay (120 ms) are estimates. Allow Windows camera access for desktop programs.

@@ -15,13 +15,13 @@ The release staging changes were made on copies. These observations establish pr
 | --- | --- |
 | Existing source inventory | Read Tracker, Diagnostic and Types.h, the Wi-Fi/USB workflow and profile files, webcam capture/fusion, LiDAR viewer and its UDP bridge. The candidate retains the tracker firmware, with the Windows host and installers ported in a separate staging tree. |
 | Device configuration and privacy | Targeted scan of 12 code/profile files passed for the recorded private IP, COM numbers, hardware and controller IDs and development path. The ZIP builder admits only named files and screens text source for machine-specific strings. The owner and Toaster One visually approved all seven prepared prototype photographs. The monitor image retains the bracket and USB connection and obscures the private screen content. |
-| UDP layout and fallback | Independently simulated the saved mapping expressions and confirmed 48-byte little-endian packet layout, X/Y/Z mm-to-cm conversion, and retained translation while rotation changes. The Python runtime self-test could not start. No release copy was connected to a physical device or OpenTrack. |
+| UDP layout and fallback | GitHub Windows verification passed the synthetic pose tests, including the 48-byte little-endian layout, X/Y/Z conversion and translation hold. The independent hardware runs exercised native USB and OpenTrack. |
 | Hardware docs | Verified wiring cross-checked with the firmware and bench history. Vendor specs and public price references recorded separately from the measured head-tracking volume. |
 | Firmware compilation | Owner-reported pass on the staging PC with Arduino CLI 1.6.0 and Arduino-ESP32 3.3.12. Tracker used 912,803 bytes of program storage (69%) and 48,836 bytes of dynamic memory (14%). Diagnostic used 326,920 bytes (24%) and 24,216 bytes (7%). No device was flashed. |
 | Desktop launcher and wired tracking | The owner verified the previous packages on a second PC. The standalone LiDAR launcher and installed wired 3DOF and LiDAR 6DOF worked with internet access disabled. See the Dell results below. |
 | Package ZIP files and checksums | Owner-reported pass in `dist-v0.1.0-review` for the staging-source comparisons, ZIP integrity and independent PowerShell SHA-256 checks of all four archives. The 3DOF, webcam 6DOF, LiDAR 6DOF and complete-source ZIPs contain 32, 33, 37 and 47 members respectively, plus one checksum manifest in each. The outer `SHA256SUMS.txt` is distributed alongside the four ZIPs. |
 | Installation and prerequisites | Wired 3DOF and LiDAR installs worked after obtaining Python 3.11.9 x64, pyserial 3.5 and OpenTrack 2026.1.0 online. Fully disconnected installation from local bundles and a fresh Windows installation remain pending. |
-| Licensing and naming | MIT is approved for original work and included in the staged source. Review of linked firmware binaries and upstream asset terms remains outstanding. TrackLiDAR is provisional. |
+| Licensing and naming | MIT applies to original project work. The release includes source, launcher scripts, configuration, documentation and approved photographs. See THIRD-PARTY.md for upstream dependencies obtained separately and the scope of the licensing review. |
 
 ## Additional review checks
 
@@ -42,6 +42,14 @@ The owner and Toaster One tested fresh extractions on a Dell Latitude E6400 with
 
 No firmware was modified or flashed. Webcam 6DOF, wireless tracking and simulator operation were not tested on the Dell. A factory-fresh OS setup and installation wholly from an offline bundle were outside the test.
 
-## Revised candidate
+## Revised package regression
 
-The Dell results apply to the previous ZIPs. The revised installer, launcher guidance and corrected 3DOF defaults require a regression run. See [remaining release tests](RELEASE-TESTS.md). The complete source archive includes the [packaging checks](MANUAL-VERIFICATION.md) for the revised files.
+The owner independently matched all four revised ZIPs to their SHA-256 manifest. On a PC with only Python 3.13 installed, the revised interactive installer rejected the environment, gave actionable Python 3.11 instructions, and waited for acknowledgement. With Python 3.11 installed alongside 3.13, dependency installation succeeded, the success message remained visible, and the installed requirements passed the dependency check.
+
+The revised 3DOF package used the prototype layout and communicated through native USB using the supplied OpenTrack profile without modification. Yaw, pitch and roll mapped to their corresponding axes. The stock prototype profile applies pitch inversion once. Simulator-specific direction was outside the test. Inverting individual axes for a different mount, viewpoint or simulator is normal setup. See INSTALL.md for the axis check.
+
+The final packaging pass refreshes the documentation and regenerates manifests. The application and firmware inputs retain the behavior exercised in the revised package regression. SHA-256 checks for each downloadable snapshot apply to that snapshot's own manifest.
+
+## Deferred coverage
+
+Fully disconnected installation from a prepared bundle and a factory-fresh Windows setup remain unverified. Installed operation without internet was verified on the Dell. The Dell test did not cover webcam 6DOF, Wi-Fi, fresh firmware flashing or simulator integration. Alternate mounts, individual simulator directions, and the standalone viewer and combined LiDAR hardware on the final documentation refresh were not retested. Project limitations include MPU6050 yaw drift, sensitivity to mounting orientation and startup motion, webcam lighting and occlusion, and LiDAR dependence on reflector distance, aim and field of view. See RELEASE-TESTS.md for future coverage.

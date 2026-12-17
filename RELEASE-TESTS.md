@@ -1,4 +1,6 @@
-# Remaining release tests
+# Optional regression tests and future coverage
+
+The owner completed the revised installer checks with Python 3.13 alone and then Python 3.11 alongside it, plus native USB 3DOF and archive checksum checks. See VERIFICATION.md. This page is a repeatable test recipe for future changes and community reports.
 
 Use a fresh Windows x64 VM or spare PC with its own OpenTrack configuration. Use a disposable test environment for the offline checks. Complete the tests for one tracking configuration at a time.
 
