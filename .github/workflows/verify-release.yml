@@ -20,19 +20,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
           architecture: x64
+      - name: Confirm tested runtime files and photos are unchanged
+        run: |
+          git diff --exit-code 0bd223bb2f714bd04137b94647def068636d04d2 -- firmware desktop profiles assets settings.json mode.txt requirements.txt requirements-webcam.txt OHC.cmd Start-Tracking.cmd Install-Python-Dependencies.cmd Launch-LiDAR-Viewer.cmd
+          if ($LASTEXITCODE -ne 0) { throw 'The runtime or approved photo files differ from the hands-on test snapshot.' }
       - name: Build and compare all ZIP members
         run: |
-          python -B build_packages.py --output dist-v0.1.0-revised
+          python -B build_packages.py --output dist-v0.1.0-final
           if ($LASTEXITCODE -ne 0) { throw 'Package build failed.' }
-          python -B build_packages.py --verify-source --output dist-v0.1.0-revised
+          python -B build_packages.py --verify-source --output dist-v0.1.0-final
           if ($LASTEXITCODE -ne 0) { throw 'Source comparison failed.' }
       - name: Verify outer SHA-256 independently
         run: |
-          $folder = 'dist-v0.1.0-revised'
+          $folder = 'dist-v0.1.0-final'
           $entries = @(Get-Content -LiteralPath (Join-Path $folder 'SHA256SUMS.txt'))
           if ($entries.Count -ne 4) { throw 'Expected four hashes.' }
           foreach ($entry in $entries) {
@@ -69,7 +74,7 @@ jobs:
           & .\desktop\Compile-LiDAR.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: OHC-v0.1.0-revised-verified
-          path: dist-v0.1.0-revised/
+          name: OHC-v0.1.0-final-verified
+          path: dist-v0.1.0-final/
           if-no-files-found: error
           retention-days: 7
